@@ -54,6 +54,9 @@ class Sort:
 
 
 class SortableDataTable(DataTable):
+
+    ALLOW_SELECT = False
+
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self._sort = Sort()
