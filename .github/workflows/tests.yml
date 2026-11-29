@@ -1,0 +1,72 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fixtures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e . -r tests/requirements.txt
+      - run: python -m pytest -q -m 'not slurm'
+
+  versions:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.versions.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: versions
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          versions = json.loads(Path('tests/slurm/versions.json').read_text())
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write('matrix=' + json.dumps({'include': versions}) + '\n')
+          PY
+
+  slurm:
+    needs: versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.versions.outputs.matrix) }}
+    name: Slurm ${{ matrix.series }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: tests/slurm/Dockerfile
+          load: true
+          tags: slurmtui-test:${{ matrix.series }}
+          build-args: |
+            SLURM_VERSION=${{ matrix.version }}
+            SLURM_SHA256=${{ matrix.sha256 }}
+          cache-from: type=gha,scope=slurm-${{ matrix.series }}
+          cache-to: type=gha,mode=max,scope=slurm-${{ matrix.series }}
+      - run: |
+          mkdir -p test-results
+          docker run --rm --init --hostname slurmtest \
+            --mount "type=bind,source=$PWD/test-results,target=/results" \
+            --env SLURMTUI_ARTIFACT_DIR=/results \
+            slurmtui-test:${{ matrix.series }} \
+            python -m pytest -q --junitxml=/results/pytest.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: slurm-${{ matrix.series }}
+          path: test-results/

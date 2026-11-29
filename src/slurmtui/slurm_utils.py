@@ -73,6 +73,28 @@ class CommandNotFoundError(Exception):
         self.message = message
 
 
+def normalize_queue_job(job: Dict) -> Dict:
+    """Give legacy scalar array IDs the structure used by the queue UI.
+
+    Older serializers use null or NO_VAL (0xfffffffe) for an unset task ID.
+    Leave other fields, including state and timestamp representations, intact.
+    """
+    job = job.copy()
+    for field in ("array_job_id", "array_task_id"):
+        value = job.get(field)
+        if not isinstance(value, dict):
+            is_set = isinstance(value, int) and value not in (4294967294, 4294967295)
+            job[field] = {"set": is_set, "number": value if is_set else 0}
+    return job
+
+
+def get_job_log_path(job: Dict, is_std_out: bool) -> str:
+    """Prefer Slurm's expanded filename, falling back for older JSON schemas."""
+    expanded = "stdout_expanded" if is_std_out else "stderr_expanded"
+    standard = "standard_output" if is_std_out else "standard_error"
+    return job.get(expanded) or job.get(standard) or ""
+
+
 def get_running_jobs(
     settings: SETTINGS,
     no_jobs_msg: str = "[yellow]No Jobs are running![/yellow]",
@@ -111,7 +133,7 @@ def get_running_jobs(
         squeue_load["jobs"] = [
             job for job in squeue_load["jobs"] if job["account"] in settings.ACCOUNTS
         ]
-    running_jobs = squeue_load["jobs"]
+    running_jobs = [normalize_queue_job(job) for job in squeue_load["jobs"]]
     # sort by job id
     running_jobs = sorted(running_jobs, key=lambda k: k["job_id"])
     running_jobs_dict = {item["job_id"]: item for item in running_jobs}

@@ -1,0 +1,12 @@
+[
+  {"series": "21.08", "version": "21.08.8-2", "sha256": "ef7dcfda4b5a99853b7ac5a102a94945074995c4f277d77fc15ccbef76b79e06"},
+  {"series": "22.05", "version": "22.05.11", "sha256": "cb860cabfc39e0a0f71759b28aa0e0a2fed1059269a5cb83686aa6e10c9078a6"},
+  {"series": "23.02", "version": "23.02.8", "sha256": "74a706e62d342a43e677991c92b1a30435148e44cf5d2e2a7bac8471f1a2006e"},
+  {"series": "23.11", "version": "23.11.11", "sha256": "4a1713dceb5bfad74d3f43c9bfedf23603933f0d7148cdad7feedea57da4e45d"},
+  {"series": "24.05", "version": "24.05.8", "sha256": "59c33ee924bdf105fe288b65798d6db0fca12244aec8bcb4b346a89ccddd39d0"},
+  {"series": "24.11", "version": "24.11.7", "sha256": "8bcbaae09f4962b72fb322b6ef97b77cc2633f59fda151e90338cf5d9187b9cf"},
+  {"series": "25.05", "version": "25.05.9", "sha256": "7be633820df896df819ac2e9f2ebd0824de509515e5fb78ba1c19da2453b39ed"},
+  {"series": "25.11", "version": "25.11.9", "sha256": "d238138c6c029045f3764b75f142171266992d07f47970e089fae386b1031cdb"},
+  {"series": "26.05", "version": "26.05.6", "sha256": "386a0d624fa7c730cf4dfa9171bf6dc66b6816b5683242c5271879999a54a9a7"},
+  {"series": "26.11", "version": "26.11.0", "sha256": "24673268f18ef653a2869d491bbb25c7d883c7ea796933706e745aa883aab033"}
+]

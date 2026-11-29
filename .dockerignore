@@ -1,0 +1,10 @@
+**
+!setup.py
+!README.md
+!src/
+!src/**
+!pytest.ini
+!tests/
+!tests/**
+**/__pycache__/
+**/.pytest_cache/

@@ -31,6 +31,7 @@ from .slurm_utils import (
     check_for_any_job_array,
     check_for_job_state_reason,
     check_for_state,
+    get_job_log_path,
     get_rich_state,
     get_running_jobs,
     get_start_and_end_time_string,
@@ -315,9 +316,7 @@ class SlurmTUI(App[SlurmTUIReturn]):
             )
             return
 
-        log_path = os.path.join(
-            selected_job["standard_output" if is_std_out else "standard_error"],
-        )
+        log_path = get_job_log_path(selected_job, is_std_out)
 
         # check if the log file exists
         if not os.path.isfile(log_path):
@@ -393,7 +392,7 @@ class SlurmTUI(App[SlurmTUIReturn]):
             )
             return
 
-        log_path = selected_job["standard_output" if is_std_out else "standard_error"]
+        log_path = get_job_log_path(selected_job, is_std_out)
 
         if not os.path.isfile(log_path):
             self.notify(

@@ -103,6 +103,16 @@ SlurmTUI runs a Textual app which puts your terminal into application mode, disa
 
 Refer to the documentation for your terminal emulator if it is not listed above.
 
+## Development reference
+
+Run the fixture tests with `python -m pytest -q`, or the Docker matrix from Slurm
+21.08 through 26.11 with `python tests/slurm/run.py`. See
+[tests/README.md](tests/README.md) for setup, coverage, and individual-version runs.
+
+See [AGENTS.md](AGENTS.md) for contributor/agent working instructions,
+[notes/](notes/README.md) for the design and code reference, and
+[logs/](logs/README.md) for daily development history.
+
 ## License
 
 MIT

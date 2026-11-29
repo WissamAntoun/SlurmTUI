@@ -147,11 +147,11 @@ class SortableDataTable(DataTable):
 
         assert sort_value.key
 
-        self.columns[key].label += sort_value.indicator
-        self._update_column_width(key)
-
         if direction is not None:
             sort_value.direction = direction
+
+        self.columns[key].label += sort_value.indicator
+        self._update_column_width(key)
 
         try:
             self.sort(sort_value.key, reverse=sort_value.direction, key=self.sort_function)
