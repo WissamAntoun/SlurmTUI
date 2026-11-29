@@ -1,5 +1,6 @@
 from contextlib import nullcontext
 import json
+from pathlib import Path
 
 import pytest
 
@@ -151,6 +152,29 @@ async def test_empty_expanded_log_paths_fall_back(queue, expanded_value, isolate
             f"less +F {queue[1]['standard_output']}",
             f"less +F {queue[1]['standard_error']}",
         ]
+
+
+@pytest.mark.parametrize("log_bytes,expected", [
+    (b"old line\nbefore \xe2( after\nlast line\n", "before \ufffd( after\nlast line"),
+    ("old line\ncafé — valid UTF-8\npartial ".encode("utf-8") + b"\xe2\x82",
+     "café — valid UTF-8\npartial \ufffd"),
+    (b"old line\nlegacy byte \xff\nlast line\n", "legacy byte \ufffd\nlast line"),
+    (b"x" * 1434 + b"\xe2(\nretained one\nretained two\n", "retained one\nretained two"),
+])
+async def test_log_peek_tolerates_invalid_utf8(queue, log_bytes, expected):
+    job = queue[1]
+    for field in ("standard_output", "standard_error"):
+        Path(job[field]).write_bytes(log_bytes)
+
+    app = main.SlurmTUI()
+    async with app.run_test() as pilot:
+        select_job(app.query_one(SortableDataTable), job["job_id"])
+        for key, field in [("space", "standard_output"), ("ctrl+space", "standard_error")]:
+            await pilot.press(key)
+            assert isinstance(app.screen, LogPeekScreen)
+            assert app.screen.log_path == job[field]
+            assert log_text(app.screen) == expected
+            await pilot.press("escape")
 
 
 async def test_empty_queue_actions(tmp_path, isolated_app):

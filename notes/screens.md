@@ -83,7 +83,7 @@ closing settings without saving does not explicitly undo the preview.
 | File | Component and behavior |
 | --- | --- |
 | `screens/info.py` | `InfoScreen` renders syntax-highlighted raw job JSON in a `RichLog`. `S` dismisses with serialized JSON; the caller decides whether to print it. Escape/back keys return. |
-| `screens/log_peek.py` | `LogPeekScreen` reads a file into a bounded `deque`, then displays the last N lines in a `RichLog`. It is a snapshot with no refresh loop. `Esc`, `Space`, or `Q` closes the popup. |
+| `screens/log_peek.py` | `LogPeekScreen` reads a file as UTF-8 with replacement for undecodable bytes into a bounded `deque`, then displays the last N lines in a `RichLog`. Malformed or incomplete characters display as `�` without discarding readable log content. It is a snapshot with no refresh loop. `Esc`, `Space`, or `Q` closes the popup. |
 | `screens/confirm.py` | `get_confirm_screen()` constructs a boolean-result confirmation screen with Yes/No buttons and `Y`/`N` bindings, attempting to suppress inherited actions. Used for cancellation and the array choice. |
 
 ## Shared table, columns, styles, and exports

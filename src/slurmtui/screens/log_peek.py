@@ -50,7 +50,7 @@ class LogPeekScreen(ModalScreen[None]):
         self.app.title = self._title
         rich_log = self.query_one(RichLog)
         try:
-            with open(self.log_path, "r") as f:
+            with open(self.log_path, "r", encoding="utf-8", errors="replace") as f:
                 lines = deque(f, maxlen=self.num_lines)
             for line in lines:
                 rich_log.write(line.rstrip("\n"))

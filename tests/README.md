@@ -30,6 +30,11 @@ four viewer shortcuts after sorting, separate and shared stdout/stderr files,
 and fallback when expanded fields are absent, null, or empty. The resolved path
 must win even if a file with the literal template name exists.
 
+Preview regressions also cover malformed UTF-8, truncated multibyte characters,
+legacy non-UTF-8 bytes, and invalid bytes before the retained tail. Both stdout
+and stderr previews must preserve readable text and valid Unicode while replacing
+undecodable bytes with `�` and respecting the line limit.
+
 ## Real Slurm in Docker
 
 The host needs Docker and Python 3.8+; Python dependencies are installed inside
