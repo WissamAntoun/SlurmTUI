@@ -32,8 +32,8 @@ Before changing code:
   may be strings or lists, and some numeric/time values are nested dictionaries.
   Queue and accounting records have different schemas.
 - Use stable table row keys to identify selected jobs/nodes after sorting.
-- Preserve sort state across refreshes. Stop and restart timers deliberately when
-  opening screens.
+- Preserve sort and scroll state across refreshes. Stop and restart timers
+  deliberately when opening screens.
 - Return worker-thread UI updates through Textual's `call_from_thread`.
 - Preserve the job-cancellation confirmation flow, including the separate choice
   between one array task and the whole array.

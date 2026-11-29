@@ -24,6 +24,10 @@ streams, the peek line limit, missing logs, empty queues, external viewer comman
 dispatch, and selection/sort preservation after refresh. External viewers are
 intercepted so tests cannot launch a blocking `tail -f` or `less`.
 
+Narrow-screen tests use a wide 40-job table to check horizontal and vertical
+scroll preservation over repeated manual and timer refreshes. They also check
+cursor/sort stability and scroll bounds when the queue shrinks or becomes empty.
+
 Log-path regressions supply `%x_%j.out` templates alongside resolved
 `stdout_expanded`/`stderr_expanded` filenames. They check both previews and all
 four viewer shortcuts after sorting, separate and shared stdout/stderr files,

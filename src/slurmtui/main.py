@@ -109,6 +109,7 @@ class SlurmTUI(App[SlurmTUIReturn]):
             job_table = self.job_table
 
         old_cursor = job_table.cursor_coordinate
+        old_scroll = job_table.scroll_offset
         self.running_jobs_dict = get_running_jobs(settings=settings)
         if isinstance(self.running_jobs_dict, CommandNotFoundError):
             self.exit(
@@ -158,6 +159,7 @@ class SlurmTUI(App[SlurmTUIReturn]):
                 len(column_manager.get_enabled_columns()) - 1
             ) * [""]
             job_table.add_row(*_columns)
+            job_table.scroll_to(x=old_scroll.x, y=old_scroll.y, animate=False)
             return
 
         for idx, (k, v) in enumerate(self.running_jobs_dict.items()):
@@ -237,6 +239,8 @@ class SlurmTUI(App[SlurmTUIReturn]):
             if old_cursor.row < len(self.running_jobs_dict)
             else Coordinate(row=len(self.running_jobs_dict) - 1, column=0)
         )
+        # Restore after layout recalculates column widths and scroll limits.
+        job_table.scroll_to(x=old_scroll.x, y=old_scroll.y, animate=False)
 
     def _update_job_table(self) -> None:
         self._display_job_table()

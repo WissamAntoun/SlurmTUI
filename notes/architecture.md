@@ -50,6 +50,8 @@ then resume the current app. Log peek stays inside Textual.
 - Table rows use string job IDs as keys; `_get_selected_job()` resolves the current
   row key back into the dictionary for most actions.
 - The table restores the prior sort and clamps the previous cursor coordinate.
+  It saves both scroll offsets before clearing and restores them without animation
+  after layout recalculates dimensions; offsets clamp to the new scroll limits.
 - Cancellation adds IDs to an in-memory pending-deletion list; later refreshes
   remove IDs that disappear from the queue.
 

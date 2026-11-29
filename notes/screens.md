@@ -10,6 +10,10 @@ time, colored state, optional reason, account, and optionally user. Empty result
 produce a placeholder row. The title reports total/running/pending-deletion counts
 when jobs are present.
 
+Manual and periodic refreshes preserve the table's horizontal and vertical scroll
+positions as well as its sort and cursor coordinate. If the queue or column widths
+shrink, scrolling clamps to the new bounds, including when the queue becomes empty.
+
 | Key | Action |
 | --- | --- |
 | `L` / `E` | Open stdout / stderr with the primary viewer |

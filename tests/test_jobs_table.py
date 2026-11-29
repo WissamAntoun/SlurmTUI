@@ -19,6 +19,17 @@ def queue(request, tmp_path, isolated_app):
     return jobs
 
 
+@pytest.fixture
+def crowded_queue(queue, isolated_app):
+    jobs = [
+        dict(queue[0], job_id=1000 + index, name=f"training-{index:02d}-with-a-long-name",
+             account="account-with-a-long-name-for-horizontal-scrolling")
+        for index in range(40)
+    ]
+    Path(isolated_app.DEBUG_SQUEUE_JSON_PATH).write_text(json.dumps({"jobs": jobs}))
+    return jobs
+
+
 async def test_jobs_details_and_logs(queue, isolated_app):
     isolated_app.CHECK_ALL_JOBS = True
     app = main.SlurmTUI()
@@ -43,6 +54,74 @@ async def test_jobs_details_and_logs(queue, isolated_app):
         await pilot.press("space")
         assert "old line" not in log_text(app.screen)
         assert len(app.screen.query_one("RichLog").lines) == 2
+
+
+@pytest.mark.parametrize("refresh", ["manual", "timer"])
+async def test_refresh_preserves_table_scroll(crowded_queue, refresh, monkeypatch):
+    calls = []
+    query_jobs = main.get_running_jobs
+
+    def tracked_query(*args, **kwargs):
+        calls.append(None)
+        return query_jobs(*args, **kwargs)
+
+    monkeypatch.setattr(main, "get_running_jobs", tracked_query)
+    app = main.SlurmTUI()
+    async with app.run_test(size=(80, 15)) as pilot:
+        table = app.query_one(SortableDataTable)
+        table.sort_on_column("Name", direction=True)
+        table.move_cursor(row=15)
+        await pilot.pause()
+        assert table.max_scroll_x > 40 and table.max_scroll_y > 12
+        table.scroll_to(x=40, y=12, animate=False)
+        await pilot.pause()
+        offset = table.scroll_offset
+        assert (offset.x, offset.y) == (40, 12)
+        cursor = table.cursor_coordinate
+        selected_id = app._get_selected_job(table)["job_id"]
+
+        for _ in range(3):
+            previous_calls = len(calls)
+            if refresh == "manual":
+                await pilot.press("ctrl+r")
+            else:
+                app._update_timer.stop()
+                app._update_timer = app.set_timer(0.01, app._update_job_table)
+                await pilot.pause(0.05)
+            await pilot.pause()
+            assert len(calls) == previous_calls + 1
+            assert table.scroll_offset == offset
+            assert table.cursor_coordinate == cursor
+            assert app._get_selected_job(table)["job_id"] == selected_id
+            assert table.sort_column_label == "Name"
+            assert table.sort_column.direction is True
+
+
+@pytest.mark.parametrize("empty", [False, True])
+async def test_refresh_clamps_scroll_when_queue_shrinks(crowded_queue, empty, isolated_app):
+    app = main.SlurmTUI()
+    async with app.run_test(size=(80, 15)) as pilot:
+        table = app.query_one(SortableDataTable)
+        table.move_cursor(row=30)
+        await pilot.pause()
+        table.scroll_to(x=table.max_scroll_x, y=table.max_scroll_y, animate=False)
+        await pilot.pause()
+        offset = table.scroll_offset
+        assert offset.x > 0 and offset.y > 0
+
+        jobs = [] if empty else [dict(crowded_queue[0], name="short", account="test")]
+        Path(isolated_app.DEBUG_SQUEUE_JSON_PATH).write_text(json.dumps({"jobs": jobs}))
+        await pilot.press("ctrl+r")
+        await pilot.pause()
+
+        assert table.row_count == 1
+        assert table.scroll_x == min(offset.x, table.max_scroll_x)
+        assert table.scroll_y == 0
+        assert table.cursor_row == 0
+        if empty:
+            assert table.get_row_at(0)[0] == "No jobs running"
+        else:
+            assert app._get_selected_job(table)["job_id"] == jobs[0]["job_id"]
 
 
 @pytest.mark.parametrize("key", ["space", "ctrl+space", "l", "e", "ctrl+l", "ctrl+e"])
